@@ -298,7 +298,7 @@ defmodule Press.CSS.Value do
 
       match = Regex.run(@absolute_length_regex, str) ->
         [_, number, unit] = match
-        {:ok, {:length, parse_number(number), String.to_atom(unit)}}
+        {:ok, {:length, parse_number(number), to_atom(unit)}}
 
       true ->
         :error
@@ -306,15 +306,21 @@ defmodule Press.CSS.Value do
   end
 
   def parse_keyword(str, valid_keywords) do
-    atom = str |> String.trim() |> String.downcase() |> String.to_atom()
+    atom = str |> String.trim() |> String.downcase() |> to_atom()
     if atom in valid_keywords, do: {:ok, atom}, else: :error
   end
 
   defp unit_atom("%"), do: :percent
-  defp unit_atom(unit), do: String.to_atom(unit)
+  defp unit_atom(unit), do: to_atom(unit)
 
   defp parse_number(str) do
     {value, ""} = Float.parse(str)
     value
+  end
+
+  defp to_atom(str) do
+    String.to_existing_atom(str)
+  rescue
+      ArgumentError -> String.to_atom(str)
   end
 end
